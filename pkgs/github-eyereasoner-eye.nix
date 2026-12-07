@@ -11,13 +11,13 @@
 # `swipl -x eye.pvm -- "$@"` で起動するラッパーを作成する。
 stdenv.mkDerivation rec {
   pname = "eye";
-  version = "11.24.8";
+  version = "11.24.9";
 
   src = fetchFromGitHub {
     owner = "eyereasoner";
     repo = "eye";
     rev = "v${version}";
-    hash = "sha256-x2VbUJxzYK9fdZey3QdnJWdVMG3+8EqwHJK4r4fsT4g=";
+    hash = "sha256-fpYt4JzWOfbIXo4+VKuT7Y+E//K6RecS9ewK0xfz3gg=";
   };
 
   nativeBuildInputs = [
