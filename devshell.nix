@@ -6,6 +6,8 @@
 }:
 pkgs.mkShell {
   packages = with pkgs; [
+    curl
+    gnupg
     jq
     just
     nix-update

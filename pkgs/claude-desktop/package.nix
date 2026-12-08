@@ -46,20 +46,9 @@
 # Anthropic が公開している Linux 版 (beta) の .deb を展開して配置する。
 # 取得元は公式の apt リポジトリの package pool:
 #   https://code.claude.com/docs/en/desktop-linux
-# 最新版は dists/stable/main/binary-{amd64,arm64}/Packages の Version / SHA256 で確かめる。
+# 版と .deb の URL ・ hash は sources.json にあり、update.sh が apt の索引から書き換える。
 let
-  version = "18.35363.2";
-
-  srcs = {
-    x86_64-linux = fetchurl {
-      url = "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_${version}_amd64.deb";
-      hash = "sha256-Uk8SNfPVtJvNc1FWne91xXRBVdgdtPHC0FxC6U9A6kA=";
-    };
-    aarch64-linux = fetchurl {
-      url = "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_${version}_arm64.deb";
-      hash = "sha256-eMlL7gpKMF3Mx+rvWPdGxS8tPbljEQXjNdUJppc5Fck=";
-    };
-  };
+  sources = lib.importJSON ./sources.json;
 
   # Electron が dlopen するものを含む実行時のライブラリ。
   runtimeLibs = [
@@ -100,11 +89,12 @@ in
 
 stdenv.mkDerivation {
   pname = "claude-desktop";
-  inherit version;
+  inherit (sources) version;
 
-  src =
-    srcs.${stdenv.hostPlatform.system}
-      or (throw "claude-desktop: unsupported system ${stdenv.hostPlatform.system}");
+  src = fetchurl (
+    sources.${stdenv.hostPlatform.system}
+      or (throw "claude-desktop: unsupported system ${stdenv.hostPlatform.system}")
+  );
 
   nativeBuildInputs = [
     dpkg
@@ -147,6 +137,8 @@ stdenv.mkDerivation {
 
     runHook postInstall
   '';
+
+  passthru.updateScript = ./update.sh;
 
   meta = {
     description = "Claude desktop application (repackaged from Anthropic's official Linux .deb)";

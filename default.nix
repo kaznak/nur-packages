@@ -23,7 +23,7 @@
   eye = pkgs.callPackage ./pkgs/github-eyereasoner-eye.nix { };
   goose = pkgs.callPackage ./pkgs/github-aaifgoose-goose.nix { };
   goose-desktop = pkgs.callPackage ./pkgs/github-aaifgoose-goose-desktop.nix { };
-  claude-desktop = pkgs.callPackage ./pkgs/claude-desktop.nix { };
+  claude-desktop = pkgs.callPackage ./pkgs/claude-desktop/package.nix { };
   pi-coding-agent = pkgs.callPackage ./pkgs/pi-coding-agent.nix { };
   pdf-to-md = pkgs.callPackage ./pkgs/pdf-to-md.nix { };
   pythermalcamera = pkgs.callPackage ./pkgs/github-leswright1977-pythermalcamera.nix { };

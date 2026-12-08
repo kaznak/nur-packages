@@ -2,12 +2,14 @@ name: update
 
 on:
   schedule:
-    # 毎週月曜 04:00 UTC (= JST 13:00)
+    # 毎週月曜 04:00 UTC (= JST 13:00): 対象の全パッケージ
     - cron: '0 4 * * 1'
+    # 毎日 04:30 UTC (= JST 13:30): nur-packages.json で daily=true のパッケージだけ
+    - cron: '30 4 * * *'
   workflow_dispatch:
     inputs:
       package:
-        description: '更新する単一パッケージ (空なら全 nixUpdate=true パッケージ)'
+        description: '更新する単一パッケージ (空なら nixUpdate=true または updateScript のある全パッケージ)'
         required: false
         default: ''
 
@@ -30,19 +32,23 @@ jobs:
       - id: matrix
         env:
           WANT: ${{ inputs.package }}
+          DAILY: ${{ github.event.schedule == '30 4 * * *' }}
         run: |
-          matrix=$(jq -c --arg want "$WANT" '
+          matrix=$(jq -c --arg want "$WANT" --arg daily "$DAILY" '
             {include: [
               to_entries[]
-              | select(.value.nixUpdate and ($want == "" or .key == $want))
+              | select(.value.nixUpdate or .value.updateScript)
+              | select($want == "" or .key == $want)
+              | select($daily != "true" or .value.daily)
               | {
                   package: .key,
                   extraArgs: ((.value.nixUpdateExtraArgs // []) | join(" ")),
-                  preBuild: (.value.nixUpdatePreBuild // false)
+                  preBuild: (.value.nixUpdatePreBuild // false),
+                  updateScript: (.value.updateScript // "")
                 }
             ]}' nur-packages.json)
           if [ -n "$WANT" ] && [ "$(echo "$matrix" | jq '.include | length')" = "0" ]; then
-            echo "::error::package '$WANT' not found or nixUpdate=false in nur-packages.json"
+            echo "::error::package '$WANT' not found, or has neither nixUpdate=true nor updateScript in nur-packages.json"
             exit 1
           fi
           echo "matrix=$matrix" | tee -a "$GITHUB_OUTPUT"
@@ -80,7 +86,24 @@ jobs:
       # matrix.extraArgs はクオートせず word-split させて args として流す
       # (各値に空白を含まない前提)。
       - name: Run nix-update
+        if: matrix.updateScript == ''
         run: nix run nixpkgs#nix-update -- --flake '${{ matrix.package }}' ${{ matrix.extraArgs }}
+
+      # nix-update が版を見つけられない配布元 (apt の索引など) は、パッケージ側の
+      # 更新スクリプトが版と hash を書き換える。道具は devShell から取る。
+      - name: Run update script
+        if: matrix.updateScript != ''
+        run: nix develop --command '${{ matrix.updateScript }}'
+
+      # GITHUB_TOKEN の push は ci workflow を起動しないので、更新スクリプトで
+      # 書き換えた hash が実物と合うかをここで建てて確かめてから push する。
+      - name: Build updated package
+        if: matrix.updateScript != ''
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            exit 0
+          fi
+          nix build --no-link '.#${{ matrix.package }}' --print-build-logs
 
       # GITHUB_TOKEN (contents: write) で main に直接 push する。
       # PAT 不要、PR 経由のセレモニーも省略。前段の matrix が逐次なので、
@@ -88,12 +111,12 @@ jobs:
       - name: Commit and push update
         run: |
           if [ -z "$(git status --porcelain)" ]; then
-            echo "No changes from nix-update, skipping commit."
+            echo "No changes, skipping commit."
             exit 0
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A
-          git commit -m "${{ matrix.package }}: update via nix-update"
+          git commit -m "${{ matrix.package }}: update via ${{ matrix.updateScript || 'nix-update' }}"
           git pull --rebase origin main
           git push origin main

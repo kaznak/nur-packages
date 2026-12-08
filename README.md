@@ -70,12 +70,15 @@ nix-build -A eye        # non-flake
 
 | レイヤ | 役割 |
 |---|---|
-| `nur-packages.json` | 設定の単一情報源。パッケージ一覧と nix-update 用 per-package 設定 (`nixUpdate`, `nixUpdateExtraArgs`, `note`) |
+| `nur-packages.json` | 設定の単一情報源。パッケージ一覧と更新用 per-package 設定 (`nixUpdate`, `nixUpdateExtraArgs`, `updateScript`, `daily`, `note`) |
 | `.github/workflows/` | 自動化レイヤ。JSON を直接読んで matrix を組み、 `nix-update` / `nix build` を呼ぶ |
 | `Justfile` | ローカル用の薄いショートカット。設定は読まず、コマンドを並べるだけ |
 | `pkgs/` `default.nix` `flake.nix` `ci.nix` `devshell.nix` | nix 本体 |
 
 ヘルパースクリプトは置かない（workflow と Justfile から直接 `nix-update` / `nix build` を呼ぶ）。
+例外は、nix-update が新版を見つけられない配布元のパッケージの更新スクリプトだけで、
+パッケージのディレクトリに置き `passthru.updateScript` と `nur-packages.json` の `updateScript` から指す
+（例: `pkgs/claude-desktop/update.sh` は apt の索引から版と hash を `sources.json` に書く）。
 
 ### ローカル運用
 
@@ -100,7 +103,9 @@ just check                                       # nix flake check (= 全パッ�
 
 `.github/workflows/update.yml` が毎週月曜に `nur-packages.json` から `nixUpdate=true` な
 パッケージを matrix 化し、各 entry の `nixUpdateExtraArgs` も matrix の値として流して
-`nix-update` を呼ぶ。手動実行は `gh workflow run update.yml`（単体は `-f package=<name>`）。
+`nix-update` を呼ぶ。`updateScript` のある entry は `nix-update` の代わりにそのスクリプトを
+`nix develop` の中で走らせ、書き換えたパッケージを建ててから push する。
+`daily=true` の entry は毎日の cron でも更新する。手動実行は `gh workflow run update.yml`（単体は `-f package=<name>`）。
 
 ## CI / NUR 登録
 

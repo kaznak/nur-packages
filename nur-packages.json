@@ -50,6 +50,8 @@
   },
   "claude-desktop": {
     "nixUpdate": false,
-    "note": "公式 apt リポジトリの package pool から取得するため nix-update では新版を検出できない。dists/stable/main/binary-{amd64,arm64}/Packages の Version と SHA256 を見て、両アーキテクチャの hash を手動で更新する"
+    "updateScript": "pkgs/claude-desktop/update.sh",
+    "daily": true,
+    "note": "公式 apt リポジトリの package pool から取得するため nix-update では新版を検出できない。update.sh が署名を検証した apt の索引から amd64 / arm64 の版と hash を sources.json に書く。更新が頻繁なので daily=true で毎日の cron の対象にする"
   }
 }
