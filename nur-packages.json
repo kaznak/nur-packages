@@ -47,5 +47,9 @@
   "pythermalcamera": {
     "nixUpdate": false,
     "note": "上流は 2023-07 で更新停止・タグなしのコミット固定なので自動更新対象外"
+  },
+  "claude-desktop": {
+    "nixUpdate": false,
+    "note": "公式 apt リポジトリの package pool から取得するため nix-update では新版を検出できない。dists/stable/main/binary-{amd64,arm64}/Packages の Version と SHA256 を見て、両アーキテクチャの hash を手動で更新する"
   }
 }

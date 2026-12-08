@@ -27,7 +27,13 @@
     flake-utils.lib.eachDefaultSystem (
       system:
       let
-        pkgs = import nixpkgs { inherit system; };
+        # flake 経由では unfree の claude-desktop だけを許す。式は公式の .deb を利用者の側で取得して
+        # 展開するだけで、バイナリを再配布しない。
+        # NUR overlay 経由では利用者側の allowUnfree の設定に従う。
+        pkgs = import nixpkgs {
+          inherit system;
+          config.allowUnfreePredicate = p: nixpkgs.lib.getName p == "claude-desktop";
+        };
         pkgs_24_11 = import nixpkgs_24_11 { inherit system; };
         poetry2nixInstance = import poetry2nix { pkgs = pkgs_24_11; };
         nurPkgs = import ./default.nix { inherit pkgs; };
