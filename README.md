@@ -7,21 +7,26 @@ kaznak のパッケージ集。nixpkgs に存在しない / 自前ビルドし�
 
 定義は `pkgs/` 配下、エントリは `default.nix` / `flake.nix`。
 
-| attribute | 説明 | 方式 |
-|---|---|---|
-| `defuddle` | Web 本文抽出ツール (TypeScript, CLI 同梱) | buildNpmPackage |
-| `git-appraise-web` | git-appraise の Web UI | buildGoModule |
-| `go-trafilatura` | Web 本文抽出ツール (trafilatura の Go 移植) | buildGoModule |
-| `mantra` | 要求トレーシングツール (Managed Tracing) | buildRustPackage |
-| `eye` | EYE reasoner (RDF/N3/RDFS/OWL の推論エンジン) | mkDerivation (swi-prolog) |
-| `goose` | block/goose AI エージェント CLI | fetchurl バイナリ |
-| `goose-desktop` | goose のデスクトップアプリ | .deb 展開 |
-| `claude-desktop` | Claude のデスクトップアプリ (Anthropic 公式 Linux 版 beta の .deb、unfree) | .deb 展開 |
-| `pi-coding-agent` | pi - 最小構成のターミナルコーディングエージェント (earendil-works/pi) | buildNpmPackage (nixpkgs の式に準拠) |
-| `pythermalcamera` | TOPDON TC001 等の UVC サーモカメラの熱画像ビューア (PyThermalCamera、OpenCV 4.13 向けの修正入り) | stdenvNoCC + makeWrapper (python3 + opencv4Full) |
-| `doorstop` | バージョン管理による要求管理 | poetry2nix (pin: nixpkgs 24.11) |
-| `wardleytogo` | wtg2svg - WTG2 DSL で書いた Wardley Map を SVG に変換する CLI | buildGoModule |
-| `wtg-playground` | WTG2 playground (WebAssembly) を静的配信して開くラッパ (`wtg-playground [--port PORT]`)。CodeMirror を fetchurl でベンダリングし CDN 依存ゼロ | writeShellApplication + buildGoModule (GOOS=js GOARCH=wasm) + fetchurl |
+「管理中」は作者の環境 (home-manager) で使っていて、更新と動作の確認を続けるもの。
+「管理外」は作者が使っていないもので、式は残すが自動更新の対象から外し、
+新版への追従や不具合の修正は行わない。
+
+| attribute | 説明 | 方式 | 管理 |
+|---|---|---|---|
+| `defuddle` | Web 本文抽出ツール (TypeScript, CLI 同梱) | buildNpmPackage | 管理中 |
+| `git-appraise-web` | git-appraise の Web UI | buildGoModule | 管理中 |
+| `go-trafilatura` | Web 本文抽出ツール (trafilatura の Go 移植) | buildGoModule | 管理中 |
+| `mantra` | 要求トレーシングツール (Managed Tracing) | buildRustPackage | 管理中 |
+| `eye` | EYE reasoner (RDF/N3/RDFS/OWL の推論エンジン) | mkDerivation (swi-prolog) | 管理中 |
+| `goose` | block/goose AI エージェント CLI | fetchurl バイナリ | 管理外 |
+| `goose-desktop` | goose のデスクトップアプリ | .deb 展開 | 管理外 |
+| `claude-desktop` | Claude のデスクトップアプリ (Anthropic 公式 Linux 版 beta の .deb、unfree) | .deb 展開 | 管理中 |
+| `pi-coding-agent` | pi - 最小構成のターミナルコーディングエージェント (earendil-works/pi) | buildNpmPackage (nixpkgs の式に準拠) | 管理外 |
+| `pdf-to-md` | pymupdf4llm の Markdown 変換を呼ぶ CLI (`pdf-to-md input.pdf output.md`) | writeScriptBin (python3 + pymupdf4llm) | 管理外 |
+| `pythermalcamera` | TOPDON TC001 等の UVC サーモカメラの熱画像ビューア (PyThermalCamera、OpenCV 4.13 向けの修正入り) | stdenvNoCC + makeWrapper (python3 + opencv4Full) | 管理中 |
+| `doorstop` | バージョン管理による要求管理 | poetry2nix (pin: nixpkgs 24.11) | 管理中 |
+| `wardleytogo` | wtg2svg - WTG2 DSL で書いた Wardley Map を SVG に変換する CLI | buildGoModule | 管理中 |
+| `wtg-playground` | WTG2 playground (WebAssembly) を静的配信して開くラッパ (`wtg-playground [--port PORT]`)。CodeMirror を fetchurl でベンダリングし CDN 依存ゼロ | writeShellApplication + buildGoModule (GOOS=js GOARCH=wasm) + fetchurl | 管理中 |
 
 ## 使い方
 

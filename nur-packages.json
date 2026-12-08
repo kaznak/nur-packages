@@ -25,12 +25,12 @@
     "note": "使用頻度が低く、再開時に必要なら手動更新する想定で自動更新対象外。再開時は nixUpdate=true に戻すと matrix に復帰する。multi-arch のため nix-update は runner system (x86_64-linux) のみ更新する点にも注意"
   },
   "pi-coding-agent": {
-    "nixUpdate": true,
+    "nixUpdate": false,
     "nixUpdateExtraArgs": [
       "--custom-dep",
       "modelData"
     ],
-    "note": "モデル一覧 (packages/ai/src/providers/data) は上流の git に無いので、同じ版の @earendil-works/pi-ai の npm tarball (modelData) から補う。nix-update には --custom-dep modelData でその hash も更新させる"
+    "note": "管理外 (作者の home-manager で使っていない) のため自動更新の対象外。1.8.0 は nixpkgs の式に合わせて建つことを確かめた。再開するときは nixUpdate=true に戻す。モデル一覧 (packages/ai/src/providers/data) は上流の git に無いので、同じ版の @earendil-works/pi-ai の npm tarball (modelData) から補う。nix-update には --custom-dep modelData でその hash も更新させる"
   },
   "doorstop": {
     "nixUpdate": true,
