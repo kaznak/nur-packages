@@ -116,6 +116,9 @@ just check                                       # nix flake check (= 全パッ�
 ## CI / NUR 登録
 
 `ci.nix` がビルド対象を列挙する。`.github/workflows/ci.yml` は `nix flake check` 1 本で
-flake outputs（全パッケージ）をビルドし、`update.yml` が自動更新 PR を出す（毎週月曜）。
+flake outputs（全パッケージ）をビルドする。`update.yml` は PR を出さず main へ直接 push する
+（毎週月曜と、`daily=true` の entry は毎日）。`GITHUB_TOKEN` による push は他の workflow を起動しないので、
+自動更新の commit では `ci.yml` が走らない。`nix-update` の entry は建てずに push し、
+`updateScript` の entry だけは push の前に建てる（索引の hash を実物で確かめていないため）。
 NUR への登録は [nix-community/NUR](https://github.com/nix-community/NUR) の `repos.json`
 に 1 エントリ追加する PR を出す。
