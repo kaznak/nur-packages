@@ -21,7 +21,7 @@ kaznak のパッケージ集。nixpkgs に存在しない / 自前ビルドし�
 | `eye` | EYE reasoner (RDF/N3/RDFS/OWL の推論エンジン) | mkDerivation (swi-prolog) | 管理中 |
 | `goose` | block/goose AI エージェント CLI | fetchurl バイナリ | 管理外 |
 | `goose-desktop` | goose のデスクトップアプリ | .deb 展開 | 管理外 |
-| `claude-desktop` | Claude のデスクトップアプリ (Anthropic 公式 Linux 版 beta の .deb、unfree) | .deb 展開 | 管理中 |
+| `claude-desktop` | Claude のデスクトップアプリ (Anthropic 公式 Linux 版 beta の .deb、unfree) | .deb 展開 | 管理外 |
 | `pi-coding-agent` | pi - 最小構成のターミナルコーディングエージェント (earendil-works/pi) | buildNpmPackage (nixpkgs の式に準拠) | 管理外 |
 | `pdf-to-md` | pymupdf4llm の Markdown 変換を呼ぶ CLI (`pdf-to-md input.pdf output.md`) | writeScriptBin (python3 + pymupdf4llm) | 管理中 |
 | `pythermalcamera` | TOPDON TC001 等の UVC サーモカメラの熱画像ビューア (PyThermalCamera、OpenCV 4.13 向けの修正入り) | stdenvNoCC + makeWrapper (python3 + opencv4Full) | 管理中 |
@@ -76,7 +76,7 @@ nix-build -A eye        # non-flake
 
 | レイヤ | 役割 |
 |---|---|
-| `nur-packages.json` | 設定の単一情報源。パッケージ一覧と更新用 per-package 設定 (`nixUpdate`, `nixUpdateExtraArgs`, `updateScript`, `daily`, `note`) |
+| `nur-packages.json` | 設定の単一情報源。パッケージ一覧と更新用 per-package 設定 (`nixUpdate`, `nixUpdateExtraArgs`, `updateScript`, `note`) |
 | `.github/workflows/` | 自動化レイヤ。JSON を直接読んで matrix を組み、 `nix-update` / `nix build` を呼ぶ |
 | `Justfile` | ローカル用の薄いショートカット。設定は読まず、コマンドを並べるだけ |
 | `pkgs/` `default.nix` `flake.nix` `ci.nix` `devshell.nix` | nix 本体 |
@@ -111,13 +111,13 @@ just check                                       # nix flake check (= 全パッ�
 パッケージを matrix 化し、各 entry の `nixUpdateExtraArgs` も matrix の値として流して
 `nix-update` を呼ぶ。`updateScript` のある entry は `nix-update` の代わりにそのスクリプトを
 `nix develop` の中で走らせ、書き換えたパッケージを建ててから push する。
-`daily=true` の entry は毎日の cron でも更新する。手動実行は `gh workflow run update.yml`（単体は `-f package=<name>`）。
+手動実行は `gh workflow run update.yml`（単体は `-f package=<name>`）。
 
 ## CI / NUR 登録
 
 `ci.nix` がビルド対象を列挙する。`.github/workflows/ci.yml` は `nix flake check` 1 本で
 flake outputs（全パッケージ）をビルドする。`update.yml` は PR を出さず main へ直接 push する
-（毎週月曜と、`daily=true` の entry は毎日）。`GITHUB_TOKEN` による push は他の workflow を起動しないので、
+（毎週月曜）。`GITHUB_TOKEN` による push は他の workflow を起動しないので、
 自動更新の commit では `ci.yml` が走らない。`nix-update` の entry は建てずに push し、
 `updateScript` の entry だけは push の前に建てる（索引の hash を実物で確かめていないため）。
 NUR への登録は [nix-community/NUR](https://github.com/nix-community/NUR) の `repos.json`

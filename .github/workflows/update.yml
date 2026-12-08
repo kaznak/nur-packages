@@ -2,10 +2,8 @@ name: update
 
 on:
   schedule:
-    # 毎週月曜 04:00 UTC (= JST 13:00): 対象の全パッケージ
+    # 毎週月曜 04:00 UTC (= JST 13:00)
     - cron: '0 4 * * 1'
-    # 毎日 04:30 UTC (= JST 13:30): nur-packages.json で daily=true のパッケージだけ
-    - cron: '30 4 * * *'
   workflow_dispatch:
     inputs:
       package:
@@ -32,14 +30,12 @@ jobs:
       - id: matrix
         env:
           WANT: ${{ inputs.package }}
-          DAILY: ${{ github.event.schedule == '30 4 * * *' }}
         run: |
-          matrix=$(jq -c --arg want "$WANT" --arg daily "$DAILY" '
+          matrix=$(jq -c --arg want "$WANT" '
             {include: [
               to_entries[]
               | select(.value.nixUpdate or .value.updateScript)
               | select($want == "" or .key == $want)
-              | select($daily != "true" or .value.daily)
               | {
                   package: .key,
                   extraArgs: ((.value.nixUpdateExtraArgs // []) | join(" ")),

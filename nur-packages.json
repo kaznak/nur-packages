@@ -55,9 +55,7 @@
   },
   "claude-desktop": {
     "nixUpdate": false,
-    "updateScript": "pkgs/claude-desktop/update.sh",
-    "daily": true,
-    "note": "公式 apt リポジトリの package pool から取得するため nix-update では新版を検出できない。update.sh が署名を検証した apt の索引から amd64 / arm64 の版と hash を sources.json に書く。更新が頻繁なので daily=true で毎日の cron の対象にする"
+    "note": "管理外 (作者は system-manager で入れることにした) のため自動更新の対象外。公式 apt リポジトリの package pool から取得するため nix-update では新版を検出できず、pkgs/claude-desktop/update.sh が署名を検証した apt の索引から amd64 / arm64 の版と hash を sources.json に書く。再開するときは updateScript=\"pkgs/claude-desktop/update.sh\" を戻す (毎日追従するなら update.yml の毎日の cron と daily の絞り込みも eaa4663 の形に戻す)"
   },
   "pdf-to-md": {
     "nixUpdate": false,
