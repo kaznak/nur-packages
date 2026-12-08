@@ -58,5 +58,9 @@
     "updateScript": "pkgs/claude-desktop/update.sh",
     "daily": true,
     "note": "公式 apt リポジトリの package pool から取得するため nix-update では新版を検出できない。update.sh が署名を検証した apt の索引から amd64 / arm64 の版と hash を sources.json に書く。更新が頻繁なので daily=true で毎日の cron の対象にする"
+  },
+  "pdf-to-md": {
+    "nixUpdate": false,
+    "note": "上流の無い薄いラッパ (pymupdf4llm は nixpkgs のものを使う) なので nix-update の対象が無い。作者の知識ベースの開発環境で使っている (管理中)"
   }
 }

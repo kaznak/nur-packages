@@ -7,7 +7,8 @@ kaznak のパッケージ集。nixpkgs に存在しない / 自前ビルドし�
 
 定義は `pkgs/` 配下、エントリは `default.nix` / `flake.nix`。
 
-「管理中」は作者の環境 (home-manager) で使っていて、更新と動作の確認を続けるもの。
+「管理中」は作者の環境 (home-manager と、作者の知識ベースの開発環境) で使っていて、
+更新と動作の確認を続けるもの。
 「管理外」は作者が使っていないもので、式は残すが自動更新の対象から外し、
 新版への追従や不具合の修正は行わない。
 
@@ -22,7 +23,7 @@ kaznak のパッケージ集。nixpkgs に存在しない / 自前ビルドし�
 | `goose-desktop` | goose のデスクトップアプリ | .deb 展開 | 管理外 |
 | `claude-desktop` | Claude のデスクトップアプリ (Anthropic 公式 Linux 版 beta の .deb、unfree) | .deb 展開 | 管理中 |
 | `pi-coding-agent` | pi - 最小構成のターミナルコーディングエージェント (earendil-works/pi) | buildNpmPackage (nixpkgs の式に準拠) | 管理外 |
-| `pdf-to-md` | pymupdf4llm の Markdown 変換を呼ぶ CLI (`pdf-to-md input.pdf output.md`) | writeScriptBin (python3 + pymupdf4llm) | 管理外 |
+| `pdf-to-md` | pymupdf4llm の Markdown 変換を呼ぶ CLI (`pdf-to-md input.pdf output.md`) | writeScriptBin (python3 + pymupdf4llm) | 管理中 |
 | `pythermalcamera` | TOPDON TC001 等の UVC サーモカメラの熱画像ビューア (PyThermalCamera、OpenCV 4.13 向けの修正入り) | stdenvNoCC + makeWrapper (python3 + opencv4Full) | 管理中 |
 | `doorstop` | バージョン管理による要求管理 | poetry2nix (pin: nixpkgs 24.11) | 管理中 |
 | `wardleytogo` | wtg2svg - WTG2 DSL で書いた Wardley Map を SVG に変換する CLI | buildGoModule | 管理中 |
